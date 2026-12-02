@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1040" viewBox="0 0 900 1040">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c0c12"/><stop offset="1" stop-color="#11101a"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#211544"/><stop offset="1" stop-color="#17122b"/></linearGradient>
+  </defs>
+  <rect width="900" height="1040" fill="url(#bg)"/>
+  <text x="450" y="58" text-anchor="middle" fill="#777583" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">EMAIL PREVIEW</text>
+  <rect x="145" y="92" width="610" height="876" rx="18" fill="#151520" stroke="#2b2b3d" stroke-width="2"/>
+  <path d="M163 92h574a18 18 0 0 1 18 18v147H145V110a18 18 0 0 1 18-18Z" fill="url(#head)"/>
+  <text x="185" y="143" fill="#a78bfa" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">PROJECT INFINITY X</text>
+  <text x="185" y="194" fill="#ffffff" font-family="Arial,sans-serif" font-size="32" font-weight="700">Your key is ready</text>
+  <text x="185" y="226" fill="#b7b5c8" font-family="Arial,sans-serif" font-size="16">Thanks for your purchase. Your 3 Months plan key is below.</text>
+  <text x="185" y="292" fill="#b7b5c8" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">YOUR ACTIVATION KEY</text>
+  <rect x="185" y="310" width="530" height="76" rx="10" fill="#0c0c13" stroke="#393052"/>
+  <text x="450" y="356" text-anchor="middle" fill="#67e8f9" font-family="Consolas,monospace" font-size="20" font-weight="700" letter-spacing="1">PI-X7K9-••••-••••-Q4M2</text>
+  <text x="185" y="434" fill="#ffffff" font-family="Arial,sans-serif" font-size="20" font-weight="700">Purchase receipt</text>
+  <line x1="185" y1="456" x2="715" y2="456" stroke="#292936"/>
+  <text x="185" y="487" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Item</text><text x="715" y="487" text-anchor="end" fill="#f4f4f5" font-family="Arial,sans-serif" font-size="15">Project Infinity X — 3 Months</text>
+  <line x1="185" y1="506" x2="715" y2="506" stroke="#292936"/>
+  <text x="185" y="537" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Paid</text><text x="715" y="537" text-anchor="end" fill="#f4f4f5" font-family="Arial,sans-serif" font-size="15">USD 12.00</text>
+  <line x1="185" y1="556" x2="715" y2="556" stroke="#292936"/>
+  <text x="185" y="587" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Status</text><text x="715" y="587" text-anchor="end" fill="#5ee0a0" font-family="Arial,sans-serif" font-size="15" font-weight="700">Paid</text>
+  <line x1="185" y1="606" x2="715" y2="606" stroke="#292936"/>
+  <text x="185" y="637" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Date</text><text x="715" y="637" text-anchor="end" fill="#f4f4f5" font-family="Arial,sans-serif" font-size="15">Dec 2, 2026, 10:30 AM UTC</text>
+  <line x1="185" y1="656" x2="715" y2="656" stroke="#292936"/>
+  <text x="185" y="687" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Receipt ID</text><text x="715" y="687" text-anchor="end" fill="#f4f4f5" font-family="Consolas,monospace" font-size="13">cs_••••••••••••W8</text>
+  <line x1="185" y1="706" x2="715" y2="706" stroke="#292936"/>
+  <text x="185" y="737" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="15">Billed to</text><text x="715" y="737" text-anchor="end" fill="#f4f4f5" font-family="Arial,sans-serif" font-size="15">customer@example.com</text>
+  <text x="185" y="779" fill="#8f8ca5" font-family="Arial,sans-serif" font-size="13">Payment was processed by Kelviq. Keep this email as your</text><text x="185" y="798" fill="#8f8ca5" font-family="Arial,sans-serif" font-size="13">purchase confirmation.</text>
+  <rect x="340" y="826" width="220" height="50" rx="8" fill="#8b5cf6"/>
+  <text x="450" y="857" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="15" font-weight="700">Copy key</text>
+  <text x="450" y="902" text-anchor="middle" fill="#8f8ca5" font-family="Arial,sans-serif" font-size="13">Save this key somewhere safe.</text>
+  <line x1="145" y1="926" x2="755" y2="926" stroke="#2b2b3d"/>
+  <text x="185" y="951" fill="#b7b5c8" font-family="Arial,sans-serif" font-size="13">Paste this key into the Project Infinity X FlowAuth loader when prompted.</text>
+</svg>

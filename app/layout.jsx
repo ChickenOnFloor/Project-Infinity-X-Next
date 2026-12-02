@@ -1,5 +1,8 @@
 import "./globals.css";
 
+// A request-specific CSP nonce requires server rendering for each page view.
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   metadataBase: new URL("https://project-infinity-x.vercel.app"),
   title: "Project Infinity X",

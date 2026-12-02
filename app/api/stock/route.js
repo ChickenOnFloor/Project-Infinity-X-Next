@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/db";
 import Key from "@/models/Key";
+import { PLAN_CATALOG } from "@/lib/plans";
 
 // Stock changes after every purchase, so this route must never be statically
 // cached by Next.js or Vercel.
@@ -10,10 +11,9 @@ export async function GET() {
   try {
     await connectDB();
 
-    const plans = ["weekly", "monthly", "lifetime"];
     const result = {};
-    for (const plan of plans) {
-      result[plan] = await Key.countDocuments({ plan, status: "unused" });
+    for (const [publicPlan, config] of Object.entries(PLAN_CATALOG)) {
+      result[publicPlan] = await Key.countDocuments({ plan: config.storagePlan, status: "unused" });
     }
 
     return new Response(JSON.stringify(result), {
@@ -27,7 +27,7 @@ export async function GET() {
       },
     });
   } catch (err) {
-    console.error("[stock] failed:", err);
+    console.error("[stock] failed:", err?.name || "unknown error");
     return Response.json({ error: "failed to load stock" }, { status: 500 });
   }
 }

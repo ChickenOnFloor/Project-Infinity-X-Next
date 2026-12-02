@@ -1,4 +1,4 @@
-// File: C:\Users\muham\Desktop\infinity-x-nextjs\app\api\stock\route.js
+// File: D:\ProjectsBackup\ProjectInfinityX\app\api\stock\route.js
 import * as entry from '../../../../../app/api/stock/route.js'
 import type { NextRequest } from 'next/server.js'
 

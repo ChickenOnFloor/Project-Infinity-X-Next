@@ -2,8 +2,8 @@
  * Bulk-import pre-generated keys into MongoDB.
  *
  * Usage:
- *   node scripts/import-keys.js weekly ./keys/weekly.txt
- *   node scripts/import-keys.js monthly ./keys/monthly.txt
+ *   node scripts/import-keys.js month ./keys/month.txt
+ *   node scripts/import-keys.js three-month ./keys/three-month.txt
  *   node scripts/import-keys.js lifetime ./keys/lifetime.txt
  *
  * Each .txt file should have ONE key per line.
@@ -14,7 +14,12 @@ const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
 
-const VALID_PLANS = ["weekly", "monthly", "lifetime"];
+const PLAN_STORAGE_KEYS = {
+  month: "weekly",
+  "three-month": "monthly",
+  lifetime: "lifetime",
+};
+const VALID_PLANS = Object.keys(PLAN_STORAGE_KEYS);
 
 const keySchema = new mongoose.Schema(
   {
@@ -34,13 +39,14 @@ async function main() {
   const [, , plan, filePath] = process.argv;
 
   if (!plan || !filePath) {
-    console.error("Usage: node scripts/import-keys.js <weekly|monthly|lifetime> <path-to-txt-file>");
+    console.error("Usage: node scripts/import-keys.js <month|three-month|lifetime> <path-to-txt-file>");
     process.exit(1);
   }
   if (!VALID_PLANS.includes(plan)) {
     console.error(`Invalid plan "${plan}". Must be one of: ${VALID_PLANS.join(", ")}`);
     process.exit(1);
   }
+  const storagePlan = PLAN_STORAGE_KEYS[plan];
 
   const fullPath = path.resolve(filePath);
   if (!fs.existsSync(fullPath)) {
@@ -70,7 +76,7 @@ async function main() {
 
   for (const code of lines) {
     try {
-      await Key.create({ code, plan, status: "unused" });
+      await Key.create({ code, plan: storagePlan, status: "unused" });
       inserted++;
     } catch (err) {
       if (err.code === 11000 && err.keyPattern?.code === 1) {

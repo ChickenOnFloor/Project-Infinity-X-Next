@@ -23,7 +23,7 @@ export default function RedeemPage() {
         <KeyRound size={28} color="#67e8f9" style={{ marginBottom: 14 }} />
         <p style={{ margin: "0 0 8px", color: "#a78bfa", fontSize: 12, fontWeight: 700, letterSpacing: 1.5 }}>PROJECT INFINITY X</p>
         <h1 style={{ margin: "0 0 10px", fontSize: 24 }}>Copy your activation key</h1>
-        <p style={{ margin: "0 0 22px", color: "#b7b5c8", lineHeight: 1.5 }}>Copy it, then run <strong>/redeem</strong> in Discord.</p>
+        <p style={{ margin: "0 0 22px", color: "#b7b5c8", lineHeight: 1.5 }}>Copy it, then paste it into the Project Infinity X FlowAuth loader when prompted.</p>
         {key === null ? null : key ? (
           <>
             <code style={{ display: "block", padding: 16, marginBottom: 16, overflowWrap: "anywhere", color: "#67e8f9", background: "#0c0c13", border: "1px solid #393052", borderRadius: 10, fontWeight: 700 }}>{key}</code>

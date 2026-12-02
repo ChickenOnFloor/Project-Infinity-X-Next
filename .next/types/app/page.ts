@@ -1,4 +1,4 @@
-// File: C:\Users\muham\Desktop\infinity-x-nextjs\app\page.jsx
+// File: D:\ProjectsBackup\ProjectInfinityX\app\page.jsx
 import * as entry from '../../../app/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

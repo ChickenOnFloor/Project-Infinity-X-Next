@@ -13,111 +13,133 @@ import {
   ChevronRight,
   MessageCircle,
   Cog,
-  ArrowUpCircle,
-  KeyRound,
   Rocket,
   Package,
   Share2,
   Star,
   MoreHorizontal,
-  Settings as SettingsIcon,
   Minus,
   ChevronDown,
-  ArrowUp,
-  Lock,
+  Menu,
+  X,
 } from "lucide-react";
+import { PLAN_CATALOG } from "@/lib/plans";
 
 const DISCORD_INVITE = "https://discord.gg/88gR5XUpkC";
 
 // Same-origin now — no cross-domain fetch, no CORS config needed at all.
-const STOCK_ENDPOINT = "/api/stock";
 
 const GAMES = [
   {
     name: "99 Nights in the Forest",
-    exec: "Xeno",
+    idLabel: "Place ID",
+    id: "79546208627805",
     url: "https://www.roblox.com/games/79546208627805/99-Nights-in-the-Forest",
   },
+  { name: "Grow a Garden", idLabel: "Place ID", id: "126884695634066", url: "https://www.roblox.com/games/126884695634066" },
+  { name: "Plants vs Brainrots", idLabel: "Place ID", id: "127742093697776", url: "https://www.roblox.com/games/127742093697776" },
   {
     name: "Evade",
-    exec: "Xeno",
+    idLabel: "Place ID",
+    id: "9872472334",
     url: "https://www.roblox.com/games/9872472334/Evade",
   },
   {
     name: "Murder Mystery 2",
-    exec: "Xeno",
+    idLabel: "Place ID",
+    id: "142823291",
     url: "https://www.roblox.com/games/142823291/Murder-Mystery-2",
   },
+  { name: "Dandy's World", idLabel: "Place ID", id: "16116270224", url: "https://www.roblox.com/games/16116270224" },
   {
     name: "Pet Simulator 99",
-    exec: null,
+    idLabel: "Place ID",
+    id: "8737899170",
     url: "https://www.roblox.com/games/8737899170/Pet-Simulator-99",
   },
   {
     name: "Be A Lucky Block",
-    exec: "Xeno",
+    idLabel: "Place ID",
+    id: "124473577469410",
     url: "https://www.roblox.com/games/124473577469410/Be-a-Lucky-Block",
   },
   {
     name: "Bite By Night",
-    exec: "Xeno",
-    url: "https://www.roblox.com/games/71008479572236/Bite-By-Night",
+    idLabel: "Place ID",
+    id: "70845479499574",
+    url: "https://www.roblox.com/games/70845479499574/Bite-By-Night",
   },
   {
     name: "Fish It",
-    exec: null,
+    idLabel: "Place ID",
+    id: "121864768012064",
     url: "https://www.roblox.com/games/121864768012064/Fish-It",
   },
   {
     name: "Slime RNG",
-    exec: null,
+    idLabel: "Place ID",
+    id: "92416421522960",
     url: "https://www.roblox.com/games/92416421522960/Slime-RNG",
   },
+  { name: "Steal An Egg", idLabel: "Place ID", id: "107778070777162", url: "https://www.roblox.com/games/107778070777162" },
+  { name: "Climb For Animals Eggs", idLabel: "Place ID", id: "85738654635245", url: "https://www.roblox.com/games/85738654635245" },
+  { name: "Sell Fries!", idLabel: "Place ID", id: "94891079210424", url: "https://www.roblox.com/games/94891079210424" },
+  { name: "Tap Simulator Reborn", idLabel: "Place ID", id: "72858262610964", url: "https://www.roblox.com/games/72858262610964" },
+  { name: "Adopt Me!", idLabel: "Place ID", id: "920587237", url: "https://www.roblox.com/games/920587237" },
+  { name: "Build an Ant Empire", idLabel: "Place ID", id: "78490532994307", url: "https://www.roblox.com/games/78490532994307" },
+  { name: "+1 Skipping Stone", idLabel: "Place ID", id: "111543903102439", url: "https://www.roblox.com/games/111543903102439" },
+  { name: "Anime Dice", idLabel: "Place ID", id: "113290951185459", url: "https://www.roblox.com/games/113290951185459" },
+  { name: "Huss Valley", idLabel: "Place ID", id: "107535308163741", url: "https://www.roblox.com/games/107535308163741" },
+  { name: "Throw Food For Animals", idLabel: "Place ID", id: "120219252362013", url: "https://www.roblox.com/games/120219252362013" },
+  { name: "RIVALS", idLabel: "Place ID", id: "17625359962", url: "https://www.roblox.com/games/17625359962" },
+  { name: "Legacy Toilet Tower Defense", idLabel: "Place ID", id: "13775256536", url: "https://www.roblox.com/games/13775256536" },
+  { name: "Cameraman Tower Defense", idLabel: "Place ID", id: "132929771812494", url: "https://www.roblox.com/games/132929771812494" },
+  { name: "Steal an Anime Pack", idLabel: "Place ID", id: "133151378618377", url: "https://www.roblox.com/games/133151378618377" },
 ];
 
 const PLANS = [
   {
-    id: "week",
-    label: "Monthly",
+    id: "month",
+    label: PLAN_CATALOG.month.label,
     price: "5",
-    period: "/ 30 days",
+    period: "one-time · 30 days",
     icon: Clock,
     tagline: "Try the hub, no commitment",
     features: [
-      "Full access — all 8 games",
+      `Full access — all ${GAMES.length} listed games`,
       "Key delivered instantly",
       "Update patches included",
       "Discord support channel",
     ],
     featured: false,
-    gumroad: "https://jawwad3.gumroad.com/l/ffwptz",
+    checkoutPlan: "month",
   },
   {
-    id: "month",
-    label: "3 Months",
+    id: "three-month",
+    label: PLAN_CATALOG["three-month"].label,
     price: "10",
-    period: "/ 90 days",
+    period: "one-time · 90 days",
     icon: Zap,
     tagline: "Best balance of price and length",
     features: [
-      "Full access — all 8 games",
+      `Full access — all ${GAMES.length} listed games`,
       "Key delivered instantly",
       "Update patches included",
       "Priority Discord support",
       "Early access to new games",
     ],
     featured: false,
-    gumroad: "https://jawwad3.gumroad.com/l/ylkirn",
+    checkoutPlan: "three-month",
   },
   {
-    id: "life",
-    label: "Lifetime",
+    id: "lifetime",
+    label: PLAN_CATALOG.lifetime.label,
     price: "20",
     period: "one-time",
     icon: Crown,
     tagline: "Pay once, own it forever",
     features: [
-      "Full access — all 8 games",
+      `Full access — all ${GAMES.length} listed games`,
       "Key delivered instantly",
       "All future games included",
       "Priority Discord support",
@@ -125,7 +147,7 @@ const PLANS = [
       "Locked-in price, forever",
     ],
     featured: true,
-    gumroad: "https://jawwad3.gumroad.com/l/pziswz",
+    checkoutPlan: "lifetime",
   },
 ];
 
@@ -133,86 +155,32 @@ const TERMINAL_LINES = [
   "> booting infinity_x core...",
   "> target executor: xeno  [OK]",
   "> mounting universal script layer...",
-  "> loading 8/8 game modules...  [OK]",
+  `> loading ${GAMES.length}/${GAMES.length} game modules...  [OK]`,
   "> integrity check...  [OK]",
   "> ready. drop key to continue_",
 ];
 
 const PANEL_SIDEBAR = [
-  { label: "Machines", icon: Cog },
-  { label: "Upgrades", icon: ArrowUpCircle },
-  { label: "Keys", icon: KeyRound },
-  { label: "Boosts", icon: Rocket },
-  { label: "Items", icon: Package },
+  { label: "Info", icon: Clock },
+  { label: "Auto Farm", icon: Cog, active: true },
+  { label: "Plot", icon: Package },
+  { label: "Rewards", icon: Star },
+  { label: "Character", icon: Shield },
+  { label: "ESP", icon: ExternalLink },
   { label: "Webhook", icon: Share2 },
-  { label: "Event", icon: Star, active: true },
   { label: "Misc", icon: MoreHorizontal },
-  { label: "Settings", icon: SettingsIcon },
 ];
 
 const PANEL_TOGGLES_TOP = [
-  { label: "Auto Complete Maze/Collect Rewards", on: true },
-  { label: "Auto Challenge Pinata Boss", on: false },
-  { label: "Leave Maze On Completion", on: true, highlight: true },
+  { label: "Steal Mode : Best Value", on: true, dropdown: true },
+  { label: "Blacklist Rarities :", on: false, dropdown: true },
+  { label: "Selected Areas : Any", on: true, dropdown: true },
+  { label: "Movement Mode : Fly", on: true, dropdown: true },
 ];
-
-const LOW_STOCK_THRESHOLD = 5;
-
-const STOCK_KEY_BY_PLAN_ID = {
-  week: "weekly",
-  month: "monthly",
-  life: "lifetime",
-};
 
 // ---------------------------------------------------------------------------
 // Hooks
 // ---------------------------------------------------------------------------
-
-function useStock() {
-  const [stock, setStock] = useState(null);
-  const [error, setError] = useState(false);
-  const hasResolvedStock = useRef(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchStock() {
-      try {
-        // The timestamp also avoids a stale CDN/browser response if one was
-        // cached before the API's no-store headers are applied.
-        const res = await fetch(`${STOCK_ENDPOINT}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("bad response");
-
-        const data = await res.json();
-        if (data?.error) throw new Error(data.error);
-
-        if (!cancelled) {
-          setStock(data);
-          setError(false);
-          hasResolvedStock.current = true;
-        }
-      } catch (err) {
-        if (!cancelled) {
-          if (!hasResolvedStock.current) {
-            setStock(null);
-            setError(true);
-          } else {
-            setError(false);
-          }
-        }
-      }
-    }
-
-    fetchStock();
-    const interval = setInterval(fetchStock, 60000);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, []);
-
-  return { stock, error };
-}
 
 function useInView(threshold = 0.15) {
   const ref = useRef(null);
@@ -308,13 +276,6 @@ function Toggle({ on }) {
 
 function PanelPreview() {
   const [sectionRef, inView] = useInView(0.2);
-  const [startRaid, setStartRaid] = useState(false);
-
-  useEffect(() => {
-    if (!inView) return;
-    const t = setInterval(() => setStartRaid((v) => !v), 2600);
-    return () => clearInterval(t);
-  }, [inView]);
 
   return (
     <section id="preview" className="section" ref={sectionRef}>
@@ -334,7 +295,7 @@ function PanelPreview() {
           <div className="panel-topbar">
             <div className="panel-brand">
               <span className="panel-brand-dot" />
-              Project Infinity X | Pet Simulator 99
+              Project Infinity X | Steal An Egg
             </div>
             <div className="panel-topbar-right">
               <span className="panel-keybind">[ RightControl ]</span>
@@ -366,48 +327,28 @@ function PanelPreview() {
                   className={`panel-row ${row.highlight ? "panel-row-highlight" : ""}`}
                 >
                   <span className="panel-row-label">
-                    <ArrowUp size={11} className="panel-row-icon" />
+                    <Gamepad2 size={13} className="panel-row-icon" />
                     {row.label}
                   </span>
-                  <Toggle on={row.on} />
+                  {row.dropdown ? <ChevronDown size={15} className="panel-chevron" /> : <Toggle on={row.on} />}
                 </div>
               ))}
 
               <div className="panel-divider">
-                <span>Auto Raid</span>
+                <span>Auto Steal</span>
               </div>
 
               <div className="panel-row">
                 <span className="panel-row-label">
-                  <ArrowUp size={11} className="panel-row-icon" />
-                  Raid Difficulty : Custom
+                  <Rocket size={13} className="panel-row-icon" />
+                  Additional Travel Speed (studs/s)
                 </span>
-                <ChevronDown size={15} className="panel-chevron" />
+                <span className="panel-input">0</span>
               </div>
 
-              <div className="panel-row">
-                <span className="panel-row-label">
-                  <ArrowUp size={11} className="panel-row-icon" />
-                  Raid Difficulty (Custom)
-                </span>
-                <span className="panel-input">2000</span>
-              </div>
-
-              <div className="panel-row">
-                <span className="panel-row-label">
-                  <ArrowUp size={11} className="panel-row-icon" />
-                  Start Raid
-                </span>
-                <Toggle on={startRaid} />
-              </div>
-
-              <div className="panel-row panel-row-locked">
-                <span className="panel-row-label">
-                  <ArrowUp size={11} className="panel-row-icon" />
-                  Claim Leprechaun Chest (Need Key)
-                  <Lock size={11} className="panel-lock" />
-                </span>
-                <Toggle on={false} />
+              <div className="panel-help">
+                <strong>Travel</strong>
+                <span>Walk uses ground movement with obstacle routing. Fly follows the ground with a low hover. Sideways keeps your character facing across the travel direction. Walk, Fly, chasing, delivery, and escape prediction use your normal speed settings.</span>
               </div>
             </div>
           </div>
@@ -428,6 +369,8 @@ function PanelPreview() {
 // ---------------------------------------------------------------------------
 
 function Nav() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="nav">
       <div className="nav-inner">
@@ -437,11 +380,11 @@ function Nav() {
             PROJECT <span className="brand-accent">INFINITY X</span>
           </span>
         </div>
-        <nav className="nav-links">
-          <a href="#preview">Preview</a>
-          <a href="#games">Games</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
+        <nav id="main-navigation" className={`nav-links${menuOpen ? " nav-links-open" : ""}`}>
+          <a href="#preview" onClick={() => setMenuOpen(false)}>Preview</a>
+          <a href="#games" onClick={() => setMenuOpen(false)}>Games</a>
+          <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+          <a href="#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
         </nav>
         <div className="nav-actions">
           <a className="nav-discord" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
@@ -451,6 +394,16 @@ function Nav() {
           <a className="nav-cta" href="#pricing">
             Get a key <ChevronRight size={14} />
           </a>
+          <button
+            className="nav-toggle"
+            type="button"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
       </div>
     </header>
@@ -458,20 +411,29 @@ function Nav() {
 }
 
 function Hero() {
+  const heroRef = useRef(null);
+  const [pointer, setPointer] = useState({ x: 50, y: 50 });
+
+  function moveGlow(event) {
+    const bounds = heroRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    setPointer({
+      x: ((event.clientX - bounds.left) / bounds.width) * 100,
+      y: ((event.clientY - bounds.top) / bounds.height) * 100,
+    });
+  }
+
   return (
-    <section className="hero">
+    <section className="hero" ref={heroRef} onPointerMove={moveGlow} style={{ "--pointer-x": `${pointer.x}%`, "--pointer-y": `${pointer.y}%` }}>
       <div className="hero-grid" aria-hidden="true" />
+      <div className="hero-index"><span>PX—001</span><span>UNIVERSAL SCRIPT HUB</span></div>
       <div className="hero-inner">
         <div className="hero-copy">
           <div className="eyebrow">
             <span className="dot-live" />
-            8 GAMES · XENO COMPATIBLE
+            {GAMES.length} GAME LISTINGS · UNIVERSAL HUB
           </div>
-          <h1>
-            One hub.
-            <br />
-            Every game you play.
-          </h1>
+          <h1><span>One hub.</span><br /><em>Every game</em><br /><span>you play<span className="hero-period">.</span></span></h1>
           <p className="hero-sub">
             Project Infinity X is a universal script hub built for Xeno. Pick a
             plan, get your key, drop it in and play — across every supported
@@ -491,7 +453,7 @@ function Hero() {
           </div>
           <div className="hero-stats">
             <div>
-              <strong>8</strong>
+              <strong>{GAMES.length}</strong>
               <span>games supported</span>
             </div>
             <div>
@@ -505,9 +467,11 @@ function Hero() {
           </div>
         </div>
         <div className="hero-visual">
-          <TerminalWindow />
+          <div className="hero-orbit" aria-hidden="true"><span className="orbit-ring orbit-ring-one"/><span className="orbit-ring orbit-ring-two"/><span className="orbit-core">IX</span><span className="orbit-node orbit-node-one">{GAMES.length}<span>GAMES</span></span><span className="orbit-node orbit-node-two">01<span>KEY</span></span><span className="orbit-cross">+</span><span className="orbit-coordinate">40° 42′ 46.8″ N<br/>74° 00′ 21.5″ W</span></div>
+          <div className="hero-terminal"><TerminalWindow /></div>
         </div>
       </div>
+      <div className="hero-bottomline"><span>ONE SUBSCRIPTION. ZERO FRICTION.</span><a href="#preview">SCROLL TO EXPLORE <span>↓</span></a><span>EST. 2024 — EVERYWHERE</span></div>
     </section>
   );
 }
@@ -536,12 +500,10 @@ function Games() {
               <Gamepad2 size={18} />
             </div>
             <div className="game-name">{g.name}</div>
-            {g.exec && (
-              <div className="game-badge">
-                <Shield size={11} />
-                {g.exec} Supported
-              </div>
-            )}
+            <div className="game-badge game-ids">
+              <Shield size={11} />
+              <span>{g.idLabel}: {g.id}</span>
+            </div>
             <span className="game-link-row">
               Open game
               <ExternalLink size={12} />
@@ -553,43 +515,20 @@ function Games() {
   );
 }
 
-function StockBadge({ count, error }) {
-  if (count === null || count === undefined) {
-    if (error) {
-      return <div className="stock-badge stock-out">Stock unavailable</div>;
-    }
-    return <div className="stock-badge stock-loading">Checking stock…</div>;
-  }
-  if (count <= 0) {
-    return <div className="stock-badge stock-out">Sold out</div>;
-  }
-  if (count <= LOW_STOCK_THRESHOLD) {
-    return <div className="stock-badge stock-low">Only {count} left</div>;
-  }
-  return <div className="stock-badge stock-ok">{count} in stock</div>;
-}
-
 function Pricing() {
-  const { stock, error } = useStock();
-
   return (
     <section id="pricing" className="section section-alt">
       <div className="section-head">
         <span className="section-kicker">// choose_plan</span>
         <h2>Simple pricing. No per-game upcharges.</h2>
         <p className="section-sub">
-          Checkout is handled securely through Gumroad. Your key arrives on
-          the confirmation screen and by email.
+          Checkout is handled securely through Kelviq. Your key is delivered
+          to your email after payment.
         </p>
       </div>
       <div className="pricing-grid">
         {PLANS.map((plan) => {
           const Icon = plan.icon;
-          const stockKey = STOCK_KEY_BY_PLAN_ID[plan.id];
-          const count = stock ? stock[stockKey] : null;
-          const stockPending = stock === null || stock === undefined;
-          const soldOut = count !== null && count !== undefined && count <= 0;
-
           return (
             <div key={plan.id} className={`plan-card ${plan.featured ? "plan-featured" : ""}`}>
               {plan.featured && <div className="plan-ribbon">Most popular</div>}
@@ -611,28 +550,8 @@ function Pricing() {
                   </li>
                 ))}
               </ul>
-              <StockBadge count={count} error={error} />
-              {stockPending ? (
-                <a
-                  href={plan.gumroad}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`btn ${plan.featured ? "btn-primary" : "btn-outline"} plan-btn plan-btn-disabled`}
-                >
-                  Buy on Gumroad <ExternalLink size={14} />
-                </a>
-              ) : soldOut ? (
-                <span className="btn btn-outline plan-btn plan-btn-disabled">Sold out</span>
-              ) : (
-                <a
-                  href={plan.gumroad}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`btn ${plan.featured ? "btn-primary" : "btn-outline"} plan-btn`}
-                >
-                  Buy on Gumroad <ExternalLink size={14} />
-                </a>
-              )}
+              <div className="stock-badge stock-ok">Instant key delivery</div>
+              <CheckoutButton plan={plan} featured={plan.featured} />
             </div>
           );
         })}
@@ -641,24 +560,63 @@ function Pricing() {
   );
 }
 
-function FAQ() {
-  const [openIndex, setOpenIndex] = useState(null);
+function CheckoutButton({ plan, featured }) {
+  const [loading, setLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
+  async function startCheckout() {
+    if (loading) return;
+    setLoading(true);
+    setCheckoutError("");
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: plan.checkoutPlan }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.checkoutUrl) {
+        throw new Error(result.error || "Checkout could not be started. Please try again.");
+      }
+      window.location.assign(result.checkoutUrl);
+    } catch (err) {
+      setCheckoutError(err.message || "Checkout could not be started. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="plan-checkout">
+      <button
+        type="button"
+        onClick={startCheckout}
+        disabled={loading}
+        className={`btn ${featured ? "btn-primary" : "btn-outline"} plan-btn`}
+      >
+        {loading ? "Opening checkout…" : "Buy with Kelviq"} <ExternalLink size={14} />
+      </button>
+      {checkoutError && <span className="checkout-error" role="alert">{checkoutError}</span>}
+    </div>
+  );
+}
+
+function FAQ() {
   const items = [
     {
       q: "How do I get my key after paying?",
-      a: "After checkout, your key is sent to the email you used on Gumroad — it's not shown instantly on the receipt page, so check your inbox (and spam folder) after purchase.",
+      a: "After Kelviq confirms your payment, your key is sent to the email address you entered at checkout. Check your inbox and spam folder if it does not arrive shortly.",
     },
     {
       q: "Does one key work on every game?",
-      a: "Yes. A single key unlocks all 8 supported games — you're not buying access per title.",
+      a: `Yes. A single key unlocks all ${GAMES.length} listed games — you're not buying access per title.`,
     },
     {
       q: "What executor do I need?",
       a: "The hub works on any executor. All executors support sunc, but the level varies — executors with lower sunc, like Xeno, will run with some features limited.",
     },
     {
-      q: "Can I switch from weekly to monthly or lifetime later?",
+      q: "Can I switch from Month to 3 Months or Lifetime later?",
       a: "Keys aren't upgraded — each plan is its own purchase. If you want a longer plan, just buy that plan separately; your existing key keeps working until it expires.",
     },
   ];
@@ -670,23 +628,15 @@ function FAQ() {
         <h2>Good to know</h2>
       </div>
       <div className="faq-list">
-        {items.map((it, i) => {
-          const open = openIndex === i;
-          return (
-            <div className={`faq-item ${open ? "faq-item-open" : ""}`} key={it.q}>
-              <button
-                type="button"
-                className="faq-summary"
-                onClick={() => setOpenIndex(open ? null : i)}
-                aria-expanded={open}
-              >
-                {it.q}
-                <ChevronDown size={16} className="faq-chevron" />
-              </button>
-              {open && <p className="faq-answer">{it.a}</p>}
-            </div>
-          );
-        })}
+        {items.map((it) => (
+          <details className="faq-item" key={it.q}>
+            <summary className="faq-summary">
+              <span>{it.q}</span>
+              <ChevronDown size={16} className="faq-chevron" aria-hidden="true" />
+            </summary>
+            <p className="faq-answer">{it.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
@@ -720,8 +670,29 @@ function Footer() {
 // ---------------------------------------------------------------------------
 
 export default function HomePage() {
+  const [intro, setIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntro(false), 1050);
+    const nodes = document.querySelectorAll(".section-head, .game-card, .plan-card, .panel-window, .panel-caption");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    nodes.forEach((node, index) => {
+      node.style.setProperty("--reveal-delay", `${Math.min(index % 6, 5) * 75}ms`);
+      observer.observe(node);
+    });
+    return () => { window.clearTimeout(timer); observer.disconnect(); };
+  }, []);
+
   return (
-    <div className="page">
+    <div className={`page ${intro ? "intro-active" : "intro-done"}`}>
+      <div className="intro-screen" aria-hidden="true"><div className="intro-mark">IX<span>.</span></div><div className="intro-progress"><i /></div><span className="intro-caption">ENTERING INFINITY</span></div>
       <Nav />
       <Hero />
       <PanelPreview />

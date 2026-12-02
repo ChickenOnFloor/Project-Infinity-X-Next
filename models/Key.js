@@ -11,6 +11,7 @@ const keySchema = new mongoose.Schema(
     plan: {
       type: String,
       required: true,
+      // Legacy storage values map to Month, 3 Months, and Lifetime in lib/plans.js.
       enum: ["weekly", "monthly", "lifetime"],
       index: true,
     },
@@ -22,11 +23,14 @@ const keySchema = new mongoose.Schema(
     },
     assignedEmail: { type: String, default: null },
     assignedAt: { type: Date, default: null },
-    // Leave this field absent until a Gumroad sale claims the key. A sparse
+    // Leave provider IDs absent until a payment claims the key. Sparse
     // unique index still indexes `null`, so defaulting it to null makes every
     // unclaimed key conflict with the first one.
     gumroadSaleId: { type: String, unique: true, sparse: true },
     gumroadOrderNumber: { type: String, default: null },
+    kelviqEventId: { type: String, unique: true, sparse: true },
+    kelviqCheckoutSessionId: { type: String, default: null },
+    deliveryEmailSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

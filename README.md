@@ -15,7 +15,7 @@ two different domains, which meant:
   keep straight
 
 Here, the storefront (`/`), the admin panel (`/admin`), and every API route
-(`/api/stock`, `/api/webhook/gumroad`, `/api/admin/*`) all live on the same
+(`/api/stock`, `/api/checkout`, `/api/webhook/kelviq`, `/api/admin/*`) all live on the same
 domain. Requests from the storefront to `/api/stock` are same-origin —
 there is no CORS involved at all, so there's nothing to misconfigure there.
 
@@ -29,13 +29,15 @@ app/
   globals.css                  ← all styles (storefront + admin)
   api/
     stock/route.js             ← GET  /api/stock            (public)
-    webhook/gumroad/route.js   ← POST /api/webhook/gumroad   (Gumroad calls this)
-    admin/stock/route.js       ← GET  /api/admin/stock       (protected)
-    admin/keys/import/route.js ← POST /api/admin/keys/import (protected)
+    checkout/route.js          ← POST /api/checkout          (creates Kelviq sessions)
+    webhook/kelviq/route.js    ← POST /api/webhook/kelviq    (Kelviq calls this)
+    admin/login/route.js       ← POST/DELETE /api/admin/login (session sign-in/out)
+    admin/stock/route.js       ← GET  /api/admin/stock       (session-protected)
+    admin/keys/import/route.js ← POST /api/admin/keys/import (session-protected)
 lib/
   db.js       ← MongoDB connection (cached across requests/hot-reloads)
   email.js    ← Resend email sending
-  adminAuth.js← shared admin key check
+  adminAuth.js← signed admin session and authorization helpers
 models/
   Key.js      ← Mongoose schema for stocked keys
 scripts/
@@ -56,11 +58,31 @@ Copy `.env.example` to `.env.local` and fill in:
 
 - `MONGODB_URI` — your MongoDB connection string
 - `RESEND_API_KEY`, `FROM_EMAIL` — for sending key-delivery emails
-- `GUMROAD_PRODUCT_WEEKLY` / `_MONTHLY` / `_LIFETIME` — permalink slugs
-  (the part after `/l/` in each product's Gumroad URL)
-- `ADMIN_ALERT_EMAIL` — optional, for low/out-of-stock alerts
-- `ADMIN_API_KEY` — long random secret protecting `/admin` and its API
-  routes (generate with `openssl rand -hex 32`)
+- `KELVIQ_SERVER_API_KEY` — Kelviq Server API key
+- `KELVIQ_WEBHOOK_SECRET` — signing secret for the Kelviq webhook endpoint
+- `KELVIQ_PLAN_MONTH` / `KELVIQ_PLAN_THREE_MONTHS` / `KELVIQ_PLAN_LIFETIME` —
+  plan identifiers from your Kelviq catalog. Each key plan is charged once;
+  the key itself determines whether access lasts one month, three months, or
+  a lifetime.
+- `KELVIQ_ENV` — `sandbox` for testing or `production` for live checkout
+- `SITE_URL` — public base URL for checkout success and cancel redirects
+- `ADMIN_ALERT_EMAIL` — admin recovery inbox and low/out-of-stock alerts
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD` — credentials for `/admin`
+- `ADMIN_SESSION_SECRET` — long random secret used to sign eight-hour admin
+  sessions (generate with `openssl rand -hex 32`)
+
+Password recovery also needs `FROM_EMAIL`, `RESEND_API_KEY`, and `APP_URL`
+(or `SITE_URL`) set in the server environment. Set `ADMIN_ALERT_EMAIL` to an
+inbox you control. Recovery links expire after 30 minutes, work once, and
+resetting the password signs out existing admin sessions.
+
+Add all three admin values to `.env.local` for local development and to the
+Vercel project's Environment Variables for deployment. Admin API requests use
+an `HttpOnly`, `Secure` in production, `SameSite=Strict` session cookie; the
+password is never saved in browser storage. Changing `ADMIN_SESSION_SECRET`
+invalidates existing sessions. The legacy inventory screen only manages
+MongoDB-imported keys; live Kelviq purchases are issued directly through
+FlowAuth and do not consume that inventory.
 
 There's no `ALLOWED_ORIGIN` anymore — nothing to configure there.
 
@@ -79,10 +101,15 @@ npm run dev
 Either use the `/admin` page (paste keys into the textarea), or the CLI:
 
 ```bash
-node scripts/import-keys.js weekly ./keys/weekly.txt
-node scripts/import-keys.js monthly ./keys/monthly.txt
+node scripts/import-keys.js month ./keys/month.txt
+node scripts/import-keys.js three-month ./keys/three-month.txt
 node scripts/import-keys.js lifetime ./keys/lifetime.txt
 ```
+
+The storefront, admin panel, imports, and delivery emails call the plans
+**Month**, **3 Months**, and **Lifetime**. Existing MongoDB keys remain
+compatible: their stored `weekly` and `monthly` values are treated as the
+Month and 3 Months stock buckets, respectively.
 
 ## Deploying to Vercel
 
@@ -91,47 +118,47 @@ node scripts/import-keys.js lifetime ./keys/lifetime.txt
 2. Add every variable from `.env.example` in Settings → Environment
    Variables.
 3. Deploy.
-4. In each Gumroad product's Settings → Advanced → Ping, set the webhook
-   URL to:
+4. In Kelviq, configure a webhook for `checkout.completed` and set the URL to:
    ```
-   https://your-project.vercel.app/api/webhook/gumroad
+   https://your-project.vercel.app/api/webhook/kelviq
    ```
+   Store its signing secret in `KELVIQ_WEBHOOK_SECRET`.
 5. Check your Vercel project's **Settings → Deployment Protection** and
    **Settings → Firewall**. If either "Vercel Authentication", "Password
    Protection", or "Attack Challenge Mode" is on, it'll block requests
-   before your code even runs — turn these off for a public storefront
-   (the admin routes already have their own real protection via
-   `ADMIN_API_KEY`).
+   before your code even runs — turn these off for a public storefront.
 
 **MongoDB Atlas:** under Network Access, allow `0.0.0.0/0` — Vercel's
 serverless functions don't have a fixed IP.
 
 ## Admin panel access
 
-`/admin` is part of the same public Next.js app, so anyone who knows the
-URL can *load the page* — but they can't see stock or add keys without
-your `ADMIN_API_KEY`, which is checked on every admin API request. Don't
-publicly link to `/admin` from your storefront navigation.
+Sign in at `/admin` with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` configured
+in the server environment. Successful sign-in creates an eight-hour,
+HttpOnly, signed session cookie. Admin APIs check that session on every
+request. Use **Forgot password?** on the sign-in page to email a one-time reset
+link to `ADMIN_ALERT_EMAIL`. Configure the recovery mail settings above in
+both `.env.local` and Vercel. The dashboard's MongoDB inventory is legacy
+imported stock; it does not include sales or keys generated directly through
+FlowAuth.
 
 ## What happens on a sale
 
-1. Buyer pays on Gumroad.
-2. Gumroad's Ping webhook calls `/api/webhook/gumroad` with the sale
-   details.
-3. The route matches the product to a plan, atomically claims the oldest
-   unused key for that plan in MongoDB, marks it `used`, and emails it to
-   the buyer via Resend.
-4. If a plan's stock hits zero, you get an out-of-stock alert email instead
-   of the buyer silently getting nothing.
-5. When any plan's remaining stock drops to 5 or fewer, you get a
-   low-stock alert too.
+1. The storefront asks `/api/checkout` to create a Kelviq hosted checkout session.
+2. After payment, Kelviq signs and sends a `checkout.completed` event to
+   `/api/webhook/kelviq`.
+3. The route matches the plan and asks FlowAuth to generate a key with the
+   matching access duration.
+4. Resend delivers the key and a receipt containing the paid amount,
+   currency, purchase date, checkout ID, and buyer email.
+5. If key generation or email delivery fails, the webhook returns an error
+   so Kelviq can retry. The checkout ID is used as the FlowAuth idempotency
+   key to avoid generating a different key on a retry.
 
 ## Notes
 
-- **Idempotent:** if Gumroad retries a webhook, the route checks the sale
-  ID first and won't double-assign a key.
-- **Race-safe:** claiming a key uses an atomic `findOneAndUpdate`, so two
-  simultaneous sales can never get the same key.
+- **Idempotent key creation:** Kelviq signatures and timestamps are verified,
+  and FlowAuth receives the checkout ID as its idempotency key.
 - **DNS workaround included:** `lib/db.js` forces Google/Cloudflare DNS
   servers for the MongoDB connection, which fixes `querySrv ECONNREFUSED`
   errors some local networks/ISPs cause. Harmless on Vercel.
