@@ -80,6 +80,17 @@ ul {
 .brand-sm {
   font-size: 13px;
 }
+.brand-mark {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.brand-sm .brand-mark {
+  width: 20px;
+  height: 20px;
+}
 .brand-accent {
   color: var(--violet);
 }

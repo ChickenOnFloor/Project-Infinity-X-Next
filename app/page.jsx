@@ -376,7 +376,7 @@ function Nav() {
     <header className="nav">
       <div className="nav-inner">
         <div className="brand">
-          <Terminal size={18} strokeWidth={2.4} />
+          <img className="brand-mark" src="/image/logo-x-white.png" alt="" aria-hidden="true" />
           <span>
             PROJECT <span className="brand-accent">INFINITY X</span>
           </span>
@@ -436,9 +436,7 @@ function Hero() {
           </div>
           <h1><span>One hub.</span><br /><em>Every game</em><br /><span>you play<span className="hero-period">.</span></span></h1>
           <p className="hero-sub">
-            Project Infinity X is a universal script hub built for Xeno. Pick a
-            plan, get your key, drop it in and play — across every supported
-            title, on one subscription.
+            Project Infinity X is a Roblox script hub with {GAMES.length} supported games on one key. Choose a plan, get your key, and use the hub across every listed title.
           </p>
           <div className="hero-actions">
             <a href="#pricing" className="btn btn-primary">
@@ -650,7 +648,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="brand brand-sm">
-          <Terminal size={15} />
+          <img className="brand-mark" src="/image/logo-x-white.png" alt="" aria-hidden="true" />
           <span>
             PROJECT <span className="brand-accent">INFINITY X</span>
           </span>

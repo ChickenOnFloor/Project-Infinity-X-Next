@@ -4,23 +4,27 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  metadataBase: new URL("https://project-infinity-x.vercel.app"),
-  title: "Project Infinity X",
+  metadataBase: new URL("https://www.projectinfiinityx.com"),
+  title: "Project Infinity X | Roblox Script Hub for 25 Games",
   description:
-    "Project Infinity X is a universal Roblox script hub. One key, every supported game.",
+    "Project Infinity X is a Roblox script hub with 25 supported games and one key. Choose Month, 3 Months, or Lifetime access.",
+  applicationName: "Project Infinity X",
+  alternates: {
+    canonical: "/",
+  },
   // Open Graph / Social Media Meta Tags
   openGraph: {
-    title: "Project Infinity X — Universal Script Hub",
+    title: "Project Infinity X | Roblox Script Hub for 25 Games",
     description:
-      "Project Infinity X is a universal Roblox script hub. One key, every supported game.",
-    url: "https://project-infinity-x.vercel.app",
+      "A Roblox script hub with 25 supported games and one key. Choose Month, 3 Months, or Lifetime access.",
+    url: "https://www.projectinfiinityx.com/",
     siteName: "Project Infinity X",
     images: [
       {
-        url: "/image/logo1.png", // Path to your image in public folder
+        url: "/image/social-preview.png",
         width: 1200,
         height: 630,
-        alt: "Project Infinity X — Universal Script Hub",
+        alt: "Project Infinity X Roblox script hub — 25 supported games",
       },
     ],
     locale: "en_US",
@@ -29,16 +33,16 @@ export const metadata = {
   // Twitter Card
   twitter: {
     card: "summary_large_image",
-    title: "Project Infinity X — Universal Script Hub",
+    title: "Project Infinity X | Roblox Script Hub for 25 Games",
     description:
-      "Project Infinity X is a universal Roblox script hub. One key, every supported game.",
-    images: ["/image/logo1.png"],
+      "A Roblox script hub with 25 supported games and one key. Choose Month, 3 Months, or Lifetime access.",
+    images: ["/image/social-preview.png"],
   },
   // Additional meta tags
   icons: {
-    icon: "/image/tabicon.png",
-    shortcut: "/image/tabicon.png",
-    apple: "/image/tabicon.png",
+    icon: "/image/logo-x-white-square.png",
+    shortcut: "/image/logo-x-white-square.png",
+    apple: "/image/logo-x-white-square.png",
   },
   // Other optional tags
   robots: {
@@ -53,9 +57,36 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.projectinfiinityx.com/#organization",
+        name: "Project Infinity X",
+        url: "https://www.projectinfiinityx.com/",
+        logo: {
+          "@type": "ImageObject",
+          url: "https://www.projectinfiinityx.com/image/logo-x-white-square.png",
+          width: 96,
+          height: 96,
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.projectinfiinityx.com/#website",
+        name: "Project Infinity X",
+        url: "https://www.projectinfiinityx.com/",
+        publisher: { "@id": "https://www.projectinfiinityx.com/#organization" },
+        inLanguage: "en",
+      },
+    ],
+  };
+
   return (
     <html lang="en">
       <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
         <link
