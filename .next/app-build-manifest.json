@@ -1,47 +1,15 @@
 {
   "pages": {
-    "/_not-found/page": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/chunks/app/_not-found/page-f32d72997ecf5312.js"
+    "/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/page.js"
     ],
     "/layout": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/css/d36fb2ef042a3b60.css",
-      "static/chunks/app/layout-792789126ddd623d.js"
-    ],
-    "/admin/page": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/chunks/app/admin/page-abbe551e93d24e4c.js"
-    ],
-    "/admin/reset/page": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/chunks/app/admin/reset/page-cc9ec6c53415702b.js"
-    ],
-    "/redeem/page": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/chunks/app/redeem/page-4cec76b413e15489.js"
-    ],
-    "/page": [
-      "static/chunks/webpack-c8441f2d519541e3.js",
-      "static/chunks/fd9d1056-e70a490eb02719dc.js",
-      "static/chunks/117-0ed36c50e9a18f65.js",
-      "static/chunks/main-app-96fdf726de8a529a.js",
-      "static/chunks/app/page-42468c59a87608e4.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/layout.css",
+      "static/chunks/app/layout.js"
     ]
   }
 }

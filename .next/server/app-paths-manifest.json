@@ -1,16 +1,3 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
-  "/admin/page": "app/admin/page.js",
-  "/admin/reset/page": "app/admin/reset/page.js",
-  "/api/admin/keys/import/route": "app/api/admin/keys/import/route.js",
-  "/api/admin/stock/route": "app/api/admin/stock/route.js",
-  "/api/checkout/route": "app/api/checkout/route.js",
-  "/api/webhook/gumroad/route": "app/api/webhook/gumroad/route.js",
-  "/redeem/page": "app/redeem/page.js",
-  "/page": "app/page.js",
-  "/api/admin/login/route": "app/api/admin/login/route.js",
-  "/api/admin/password/reset/route": "app/api/admin/password/reset/route.js",
-  "/api/admin/password/forgot/route": "app/api/admin/password/forgot/route.js",
-  "/api/stock/route": "app/api/stock/route.js",
-  "/api/webhook/kelviq/route": "app/api/webhook/kelviq/route.js"
+  "/page": "app/page.js"
 }

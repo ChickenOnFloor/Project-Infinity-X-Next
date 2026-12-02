@@ -1635,3 +1635,71 @@ body { background:radial-gradient(ellipse 75% 45% at 50% -15%,rgba(255,255,255,.
 @media(prefers-reduced-motion:reduce) {
   .admin-auth-screen *, .admin-shell *, .admin-auth-screen *::before, .admin-shell *::before { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
 }
+
+/* Pricing cards: clearer plan hierarchy, stronger grayscale contrast. */
+.pricing-grid { gap: 18px; align-items: stretch; }
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 510px;
+  padding: 27px 26px 22px;
+  overflow: visible;
+  border: 1px solid #303030;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #171717 0%, #101010 65%);
+  box-shadow: 0 16px 45px rgba(0,0,0,.16);
+  transition: transform .35s cubic-bezier(.2,.75,.25,1), border-color .25s, box-shadow .3s, background .3s;
+}
+.plan-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 15%, rgba(255,255,255,.055) 48%, transparent 72%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+}
+.plan-card:hover { transform: translateY(-7px); border-color: #777; box-shadow: 0 25px 60px rgba(0,0,0,.36); }
+.plan-card:hover::after { opacity: 1; }
+.plan-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; }
+.plan-card .plan-icon { display:grid; place-items:center; width:42px; height:42px; margin:0; border:1px solid #393939; border-radius:11px; color:#f4f4f4; background:#202020; }
+.plan-index { color:#696969; font:10px var(--mono); letter-spacing:.12em; }
+.plan-index i { padding:0 4px; color:#404040; font-style:normal; }
+.plan-label { color:#f0f0f0; font-size:14px; font-weight:700; letter-spacing:.02em; text-transform:none; }
+.plan-price { display:grid; grid-template-columns:auto auto; justify-content:start; align-items:baseline; column-gap:4px; row-gap:5px; margin:8px 0 0; font-family:var(--sans); font-size:clamp(54px,5vw,66px); font-weight:650; letter-spacing:-.075em; line-height:1; }
+.plan-currency { align-self:start; margin-top:9px; color:#bdbdbd; font-size:21px; font-weight:500; letter-spacing:-.04em; }
+.plan-period { grid-column:1/-1; margin-top:6px; color:#929292; font-size:11px; letter-spacing:.01em; }
+.plan-marker { display:flex; align-items:center; gap:8px; margin-top:18px; color:#d9d9d9; font-size:11px; font-weight:600; }
+.plan-marker span { width:6px; height:6px; border-radius:50%; background:#eee; box-shadow:0 0 10px rgba(255,255,255,.5); }
+.plan-tagline { min-height:40px; margin:9px 0 20px; color:#929292; font-size:12px; line-height:1.55; }
+.plan-features { gap:11px; margin:0 0 25px; padding:18px 0 0; border-top:1px solid #292929; }
+.plan-features li { align-items:flex-start; gap:10px; color:#d8d8d8; font-size:12px; line-height:1.45; }
+.plan-features li svg { width:14px; height:14px; margin-top:1px; color:#f0f0f0; }
+.plan-delivery { display:flex; align-items:center; gap:8px; min-height:38px; margin:0 0 11px; color:#a9a9a9; font-size:10px; }
+.plan-delivery svg { color:#e8e8e8; }
+.plan-checkout { margin-top:0; }
+.plan-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:49px; padding:0 16px; border:1px solid #f0f0f0; border-radius:9px; color:#fff!important; background:#111!important; font-size:12px; font-weight:700; line-height:1.2; text-align:center; opacity:1; transition:background .2s,border-color .2s,transform .2s,box-shadow .2s; }
+.plan-btn:hover:not(:disabled) { transform:translateY(-2px); border-color:#fff; color:#fff!important; background:#292929!important; box-shadow:0 8px 22px rgba(0,0,0,.25); }
+.plan-btn:disabled { cursor:wait; color:#fff!important; background:#333!important; opacity:1; }
+.plan-btn-featured,.plan-featured .plan-btn-featured { border-color:#111; color:#fff!important; background:#111!important; }
+.plan-btn-featured:hover:not(:disabled),.plan-featured .plan-btn-featured:hover:not(:disabled) { border-color:#333; color:#fff!important; background:#292929!important; }
+.plan-card:not(.plan-featured) .plan-btn-standard { border-color:#f1f1f1; color:#fff!important; background:#111!important; }
+.plan-card:not(.plan-featured) .plan-btn-standard:hover:not(:disabled) { border-color:#fff; color:#080808!important; background:#f1f1f1!important; }
+.plan-featured { border-color:#f4f4f4; color:#101010; background:#f0f0f0; box-shadow:0 18px 55px rgba(255,255,255,.08); }
+.plan-featured:hover { border-color:#fff; box-shadow:0 25px 65px rgba(255,255,255,.12); }
+.plan-featured .plan-card .plan-icon,.plan-featured .plan-icon { border-color:#d6d6d6; color:#111; background:#e5e5e5; }
+.plan-featured .plan-index { color:#777; }
+.plan-featured .plan-label,.plan-featured .plan-price,.plan-featured .plan-currency,.plan-featured .plan-features li { color:#111; }
+.plan-featured .plan-period,.plan-featured .plan-tagline { color:#626262; }
+.plan-featured .plan-marker { color:#242424; }
+.plan-featured .plan-marker span { background:#111; box-shadow:none; }
+.plan-featured .plan-features { border-color:#d4d4d4; }
+.plan-featured .plan-features li svg,.plan-featured .plan-delivery svg { color:#111; }
+.plan-featured .plan-delivery { color:#555; }
+.plan-featured .plan-ribbon { top:-12px; right:20px; left:auto; padding:7px 11px; border:1px solid #111; border-radius:6px; color:#fff; background:#111; font-size:9px; font-weight:700; letter-spacing:.1em; }
+.plan-card :focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+@media(max-width:900px) { .plan-card { min-height:500px; padding-right:21px; padding-left:21px; }.plan-price { font-size:56px; } }
+@media(max-width:640px) { .pricing-grid { gap:14px; }.plan-card { min-height:0; padding:23px 21px 19px; }.plan-card-head { margin-bottom:20px; }.plan-price { font-size:58px; }.plan-tagline { min-height:0; }.plan-features { gap:10px; }.plan-featured { transform:none; } }
+@media(prefers-reduced-motion:reduce) { .plan-card,.plan-card::after { transition:none; }.plan-card:hover { transform:none; } }

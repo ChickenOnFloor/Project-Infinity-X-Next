@@ -24,8 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { PLAN_CATALOG } from "@/lib/plans";
-
-const DISCORD_INVITE = "https://discord.gg/88gR5XUpkC";
+import { DISCORD_INVITE } from "@/lib/links";
 
 // Same-origin now — no cross-domain fetch, no CORS config needed at all.
 
@@ -103,6 +102,7 @@ const PLANS = [
     label: PLAN_CATALOG.month.label,
     price: "5",
     period: "one-time · 30 days",
+    marker: "30-day access",
     icon: Clock,
     tagline: "Try the hub, no commitment",
     features: [
@@ -119,6 +119,7 @@ const PLANS = [
     label: PLAN_CATALOG["three-month"].label,
     price: "10",
     period: "one-time · 90 days",
+    marker: "Save 33% vs monthly",
     icon: Zap,
     tagline: "Best balance of price and length",
     features: [
@@ -126,9 +127,9 @@ const PLANS = [
       "Key delivered instantly",
       "Update patches included",
       "Priority Discord support",
-      "Early access to new games",
     ],
-    featured: false,
+    featured: true,
+    ribbon: "Best value",
     checkoutPlan: "three-month",
   },
   {
@@ -136,6 +137,7 @@ const PLANS = [
     label: PLAN_CATALOG.lifetime.label,
     price: "20",
     period: "one-time",
+    marker: "Pay once · Keep forever",
     icon: Crown,
     tagline: "Pay once, own it forever",
     features: [
@@ -143,10 +145,9 @@ const PLANS = [
       "Key delivered instantly",
       "All future games included",
       "Priority Discord support",
-      "Early access to new games",
       "Locked-in price, forever",
     ],
-    featured: true,
+    featured: false,
     checkoutPlan: "lifetime",
   },
 ];
@@ -531,9 +532,10 @@ function Pricing() {
           const Icon = plan.icon;
           return (
             <div key={plan.id} className={`plan-card ${plan.featured ? "plan-featured" : ""}`}>
-              {plan.featured && <div className="plan-ribbon">Most popular</div>}
-              <div className="plan-icon">
-                <Icon size={20} />
+              {plan.ribbon && <div className="plan-ribbon">{plan.ribbon}</div>}
+              <div className="plan-card-head">
+                <div className="plan-icon"><Icon size={19} /></div>
+                <span className="plan-index">0{PLANS.indexOf(plan) + 1} <i>/</i> 03</span>
               </div>
               <div className="plan-label">{plan.label}</div>
               <div className="plan-price">
@@ -541,6 +543,7 @@ function Pricing() {
                 {plan.price}
                 <span className="plan-period">{plan.period}</span>
               </div>
+              <div className="plan-marker"><span />{plan.marker}</div>
               <p className="plan-tagline">{plan.tagline}</p>
               <ul className="plan-features">
                 {plan.features.map((f) => (
@@ -550,7 +553,7 @@ function Pricing() {
                   </li>
                 ))}
               </ul>
-              <div className="stock-badge stock-ok">Instant key delivery</div>
+              <div className="plan-delivery"><Check size={14} /> Key emailed after payment</div>
               <CheckoutButton plan={plan} featured={plan.featured} />
             </div>
           );
@@ -592,7 +595,7 @@ function CheckoutButton({ plan, featured }) {
         type="button"
         onClick={startCheckout}
         disabled={loading}
-        className={`btn ${featured ? "btn-primary" : "btn-outline"} plan-btn`}
+        className={`btn plan-btn ${featured ? "plan-btn-featured" : "plan-btn-standard"}`}
       >
         {loading ? "Opening checkout…" : "Buy with Kelviq"} <ExternalLink size={14} />
       </button>
