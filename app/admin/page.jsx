@@ -3,22 +3,20 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
-  ArrowDownToLine,
   ArrowRight,
-  Boxes,
-  Check,
   CircleAlert,
   KeyRound,
   LockKeyhole,
   LogOut,
   RefreshCw,
   ShieldCheck,
+  ShoppingBag,
 } from "lucide-react";
 
 const PLANS = [
-  { id: "month", name: "Month", duration: "30 days" },
-  { id: "three-month", name: "3 Months", duration: "90 days" },
-  { id: "lifetime", name: "Lifetime", duration: "No expiry" },
+  { id: "month", name: "Month" },
+  { id: "three-month", name: "3 Months" },
+  { id: "lifetime", name: "Lifetime" },
 ];
 
 async function parseResponse(response) {
@@ -39,26 +37,24 @@ export default function AdminPage() {
   const [recoveryBusy, setRecoveryBusy] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState("");
   const [recoveryError, setRecoveryError] = useState("");
-  const [stock, setStock] = useState(null);
+  const [salesData, setSalesData] = useState(null);
+  const [searchSales, setSearchSales] = useState("");
+  const [activeTab, setActiveTab] = useState("overview");
   const [loadError, setLoadError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [plan, setPlan] = useState("month");
-  const [keysText, setKeysText] = useState("");
-  const [importing, setImporting] = useState(false);
-  const [importMessage, setImportMessage] = useState(null);
 
-  async function loadStock({ quiet = false } = {}) {
+  async function loadSales({ quiet = false } = {}) {
     if (!quiet) setRefreshing(true);
     setLoadError("");
     try {
-      const response = await fetch("/api/admin/stock", { cache: "no-store" });
-      const data = await parseResponse(response);
-      setStock(data);
+      const salesResponse = await fetch("/api/admin/sales", { cache: "no-store" });
+      const sales = await parseResponse(salesResponse);
+      setSalesData(sales);
       setAuthState("dashboard");
     } catch (error) {
       if (error.message.toLowerCase().includes("sign in")) {
         setAuthState("login");
-        setStock(null);
+        setSalesData(null);
       } else {
         setLoadError(error.message);
       }
@@ -75,7 +71,7 @@ export default function AdminPage() {
         if (!active) return;
         setAuthConfigured(data.configured);
         if (!data.configured) setAuthState("login");
-        else if (data.authenticated) loadStock({ quiet: true });
+        else if (data.authenticated) loadSales({ quiet: true });
         else setAuthState("login");
       })
       .catch(() => {
@@ -87,11 +83,39 @@ export default function AdminPage() {
     return () => { active = false; };
   }, []);
 
-  const totals = useMemo(() => PLANS.reduce((result, item) => {
-    result.unused += stock?.[item.id]?.unused || 0;
-    result.used += stock?.[item.id]?.used || 0;
-    return result;
-  }, { unused: 0, used: 0 }), [stock]);
+  const visibleSales = useMemo(() => {
+    const query = searchSales.trim().toLowerCase();
+    if (!query) return salesData?.sales || [];
+    return (salesData?.sales || []).filter((sale) =>
+      [sale.email, sale.id, sale.plan].some((value) => String(value || "").toLowerCase().includes(query))
+    );
+  }, [salesData, searchSales]);
+
+  function formatRevenue(revenue = []) {
+    if (!revenue.length) return "—";
+    return revenue.map(({ currency, amount }) => {
+      try {
+        return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
+      } catch {
+        return `${Number(amount).toFixed(2)} ${currency}`;
+      }
+    }).join(" · ");
+  }
+
+  function handleTabKeyDown(event) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
+    const index = tabs.indexOf(document.activeElement);
+    const next = event.key === "ArrowDown" || event.key === "ArrowRight" ? index + 1
+      : event.key === "ArrowUp" || event.key === "ArrowLeft" ? index - 1
+        : event.key === "Home" ? 0
+          : event.key === "End" ? tabs.length - 1
+            : index;
+    if (next === index || index < 0) return;
+    event.preventDefault();
+    const target = tabs[(next + tabs.length) % tabs.length];
+    target.focus();
+    target.click();
+  }
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -104,7 +128,7 @@ export default function AdminPage() {
         body: JSON.stringify(credentials),
       }));
       setCredentials((current) => ({ ...current, password: "" }));
-      await loadStock({ quiet: true });
+      await loadSales({ quiet: true });
     } catch (error) {
       setLoginError(error.message);
     } finally {
@@ -133,39 +157,9 @@ export default function AdminPage() {
 
   async function handleLogout() {
     await fetch("/api/admin/login", { method: "DELETE" }).catch(() => {});
-    setStock(null);
+    setSalesData(null);
     setAuthState("login");
     setLoginError("");
-  }
-
-  async function handleImport(event) {
-    event.preventDefault();
-    const keys = keysText.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
-    if (!keys.length) {
-      setImportMessage({ type: "error", text: "Paste at least one key to import." });
-      return;
-    }
-
-    setImporting(true);
-    setImportMessage(null);
-    try {
-      const result = await parseResponse(await fetch("/api/admin/keys/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, keys }),
-      }));
-      setImportMessage({
-        type: "success",
-        text: `${result.inserted} added · ${result.skipped} duplicate${result.skipped === 1 ? "" : "s"} skipped`,
-      });
-      setKeysText("");
-      await loadStock({ quiet: true });
-    } catch (error) {
-      if (error.message.toLowerCase().includes("sign in")) setAuthState("login");
-      setImportMessage({ type: "error", text: error.message });
-    } finally {
-      setImporting(false);
-    }
   }
 
   if (authState === "loading") {
@@ -184,7 +178,7 @@ export default function AdminPage() {
           <div className="admin-login-lock">{loginView === "login" ? <LockKeyhole size={19} strokeWidth={1.8} /> : <KeyRound size={19} strokeWidth={1.8} />}</div>
           <p className="admin-overline">PRIVATE CONSOLE <span> / 01</span></p>
           <h1 id="admin-login-title">{loginView === "login" ? "Welcome back." : "Reset password."}</h1>
-          <p className="admin-login-description">{loginView === "login" ? "Sign in to manage your key inventory." : "We’ll email a one-time reset link to your recovery address."}</p>
+          <p className="admin-login-description">{loginView === "login" ? "Sign in to review sales and purchase delivery." : "We’ll email a one-time reset link to your recovery address."}</p>
           {!authConfigured ? (
             <div className="admin-login-config" role="alert">
               <CircleAlert size={17} />
@@ -249,10 +243,9 @@ export default function AdminPage() {
           <span><strong>INFINITY X</strong><small>ADMIN CONSOLE</small></span>
         </a>
         <div className="admin-nav-label">WORKSPACE</div>
-        <nav className="admin-nav" aria-label="Admin navigation">
-          <a className="admin-nav-link active" href="#overview"><Activity size={17} /><span>Overview</span><i /></a>
-          <a className="admin-nav-link" href="#inventory"><Boxes size={17} /><span>Key inventory</span></a>
-          <a className="admin-nav-link" href="#import-keys"><ArrowDownToLine size={17} /><span>Import keys</span></a>
+        <nav className="admin-nav" aria-label="Admin navigation" role="tablist" aria-orientation="vertical" onKeyDown={handleTabKeyDown}>
+          <button type="button" role="tab" id="admin-tab-overview" aria-selected={activeTab === "overview"} aria-controls="admin-panel-overview" className={`admin-nav-link ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}><Activity size={17} /><span>Overview</span>{activeTab === "overview" && <i />}</button>
+          <button type="button" role="tab" id="admin-tab-purchases" aria-selected={activeTab === "purchases"} aria-controls="admin-panel-purchases" className={`admin-nav-link ${activeTab === "purchases" ? "active" : ""}`} onClick={() => setActiveTab("purchases")}><ShoppingBag size={17} /><span>Purchases</span>{activeTab === "purchases" && <i />}</button>
         </nav>
         <div className="admin-sidebar-bottom">
           <div className="admin-secure-status"><span className="admin-secure-dot" /><span>SECURE SESSION</span></div>
@@ -261,55 +254,59 @@ export default function AdminPage() {
         </div>
       </aside>
 
-      <main className="admin-main" id="overview">
+      <main className="admin-main">
         <header className="admin-topbar">
-          <div className="admin-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
-          <div className="admin-topbar-actions"><span className="admin-topbar-live"><i /> All systems operational</span><button type="button" className="admin-icon-button" onClick={() => loadStock()} disabled={refreshing} aria-label="Refresh inventory"><RefreshCw size={16} className={refreshing ? "spinning" : ""} /></button></div>
+          <div className="admin-breadcrumb"><span>Workspace</span><b>/</b><strong>{activeTab === "overview" ? "Overview" : "Purchases"}</strong></div>
+          <div className="admin-topbar-actions"><span className="admin-topbar-live"><i /> Checkout sync</span><button type="button" className="admin-icon-button" onClick={() => loadSales()} disabled={refreshing} aria-label="Refresh sales"><RefreshCw size={16} className={refreshing ? "spinning" : ""} /></button></div>
         </header>
 
         <div className="admin-content">
           <section className="admin-page-heading">
-            <div><p className="admin-overline">CONTROL ROOM <span> / OVERVIEW</span></p><h1>Good to see you.</h1><p>Here’s the current state of your key inventory.</p></div>
-            <div className="admin-heading-mark"><span>IX</span><small>OPERATIONS<br />DASHBOARD</small></div>
+            <div><p className="admin-overline">CONTROL ROOM <span> / {activeTab === "overview" ? "OVERVIEW" : "PURCHASES"}</span></p><h1>{activeTab === "overview" ? "Sales overview." : "Purchases."}</h1><p>{activeTab === "overview" ? "A snapshot of checkout activity and customer delivery." : "Search and review your verified customer purchases."}</p></div>
+            <div className="admin-heading-mark"><span>IX</span><small>PAYMENTS<br />& ORDERS</small></div>
           </section>
 
-          <section className="admin-metric-grid" aria-label="Inventory summary">
-            <article className="admin-metric-card admin-metric-total"><div className="admin-metric-top"><span>TOTAL STORED KEYS</span><Boxes size={17} /></div><div className="admin-metric-value">{stock ? totals.unused + totals.used : "—"}</div><div className="admin-metric-caption">Across all three plans</div><div className="admin-metric-accent" /></article>
-            <article className="admin-metric-card"><div className="admin-metric-top"><span>UNUSED INVENTORY</span><KeyRound size={17} /></div><div className="admin-metric-value">{stock ? totals.unused : "—"}</div><div className="admin-metric-caption">Legacy keys ready to assign</div></article>
-            <article className="admin-metric-card"><div className="admin-metric-top"><span>REDEEMED KEYS</span><Check size={17} /></div><div className="admin-metric-value">{stock ? totals.used : "—"}</div><div className="admin-metric-caption">Previously assigned keys</div></article>
+          <section id="admin-panel-overview" role="tabpanel" aria-labelledby="admin-tab-overview" hidden={activeTab !== "overview"} className="admin-tab-panel">
+          <section className="admin-metric-grid" aria-label="Sales summary">
+            <article className="admin-metric-card admin-metric-total"><div className="admin-metric-top"><span>TOTAL SALES</span><ShoppingBag size={17} /></div><div className="admin-metric-value">{salesData ? salesData.totalSales : "—"}</div><div className="admin-metric-caption">Verified Kelviq checkouts</div><div className="admin-metric-accent" /></article>
+            <article className="admin-metric-card"><div className="admin-metric-top"><span>REVENUE</span><Activity size={17} /></div><div className="admin-metric-value admin-revenue-value">{salesData ? formatRevenue(salesData.revenue) : "—"}</div><div className="admin-metric-caption">Recorded checkout amounts</div></article>
+            <article className="admin-metric-card"><div className="admin-metric-top"><span>EMAILS DELIVERED</span><ShieldCheck size={17} /></div><div className="admin-metric-value">{salesData ? salesData.deliveredSales : "—"}</div><div className="admin-metric-caption">Purchase emails sent to customers</div></article>
           </section>
+          {loadError && <div className="admin-inline-error" role="alert"><CircleAlert size={16} />{loadError}<button type="button" onClick={() => loadSales()}>Retry</button></div>}
 
-          <section className="admin-inventory-section" id="inventory">
-            <div className="admin-section-heading"><div><p className="admin-overline">01 <span> / PLAN BREAKDOWN</span></p><h2>Key inventory</h2></div><button type="button" className="admin-refresh-button" onClick={() => loadStock()} disabled={refreshing}><RefreshCw size={15} className={refreshing ? "spinning" : ""} />Refresh</button></div>
-            <div className="admin-inventory-table">
-              <div className="admin-inventory-head"><span>PLAN</span><span>AVAILABLE</span><span>REDEEMED</span><span>STATUS</span></div>
-              {PLANS.map((item, index) => {
-                const counts = stock?.[item.id] || { unused: 0, used: 0 };
-                const low = counts.unused <= 5;
-                return <div className="admin-inventory-row" key={item.id} style={{ "--row-index": index }}>
-                  <div className="admin-plan-cell"><span className="admin-plan-icon"><KeyRound size={16} /></span><span><strong>{item.name}</strong><small>{item.duration}</small></span></div>
-                  <strong className="admin-count">{stock ? counts.unused : "—"}</strong>
-                  <span className="admin-count-muted">{stock ? counts.used : "—"}</span>
-                  <span className={`admin-inventory-status ${low ? "needs-attention" : "ready"}`}><i />{!stock ? "Loading" : low ? "Low stock" : "Available"}</span>
-                </div>;
-              })}
+          <section className="admin-recent-sales" aria-labelledby="admin-recent-title">
+            <div className="admin-section-heading"><div><p className="admin-overline">01 <span> / LATEST CHECKOUTS</span></p><h2 id="admin-recent-title">Recent purchases</h2></div><button type="button" className="admin-text-action" onClick={() => setActiveTab("purchases")}>View all purchases <ArrowRight size={14} /></button></div>
+            <div className="admin-recent-list">
+              {(salesData?.sales || []).slice(0, 5).map((sale) => <article className="admin-recent-row" key={sale.id}>
+                <div className="admin-recent-customer"><span className="admin-recent-icon"><ShoppingBag size={15} /></span><span><strong>{sale.email || "Email unavailable"}</strong><small>{sale.id}</small></span></div>
+                <span className="admin-sale-plan">{PLANS.find((item) => item.id === sale.plan)?.name || sale.plan}</span>
+                <strong className="admin-sale-amount">{sale.amount ? `${sale.amount} ${sale.currency || ""}`.trim() : "—"}</strong>
+                <span className={`admin-sale-status ${sale.status === "delivered" ? "is-delivered" : sale.status === "failed" ? "is-failed" : "is-pending"}`}><i />{sale.status === "delivered" ? "Emailed" : sale.status === "failed" ? "Delivery failed" : "Processing"}</span>
+              </article>)}
+              {(!salesData?.sales || salesData.sales.length === 0) && <p className="admin-recent-empty">Your latest verified purchases will appear here.</p>}
             </div>
-            <div className="admin-inventory-note"><span className="admin-note-mark">i</span><p>These counts are imported MongoDB inventory. New checkout purchases are issued directly by FlowAuth and are not included here.</p></div>
-            {loadError && <div className="admin-inline-error" role="alert"><CircleAlert size={16} />{loadError}<button type="button" onClick={() => loadStock()}>Retry</button></div>}
+          </section>
           </section>
 
-          <section className="admin-import-section" id="import-keys">
-            <div className="admin-import-copy"><p className="admin-overline">02 <span> / MANUAL ACTION</span></p><h2>Import legacy keys</h2><p>Store existing FlowAuth keys in the legacy inventory database. New purchases bypass this inventory and generate keys through the checkout flow.</p><div className="admin-import-caution"><CircleAlert size={16} /><span>Imported keys do not change automatic checkout delivery.</span></div></div>
-            <form className="admin-import-form" onSubmit={handleImport}>
-              <label htmlFor="admin-plan">Assign to plan</label>
-              <select id="admin-plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
-                {PLANS.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.duration}</option>)}
-              </select>
-              <label htmlFor="admin-key-list">Keys <span>ONE PER LINE</span></label>
-              <textarea id="admin-key-list" value={keysText} onChange={(event) => setKeysText(event.target.value)} placeholder={"Paste keys here\nOne key per line"} rows={5} />
-              <div className="admin-import-footer"><span>{keysText.split(/\r?\n/).filter((line) => line.trim()).length} keys entered</span><button type="submit" className="admin-import-submit" disabled={importing}><span>{importing ? "Importing…" : "Import keys"}</span><ArrowRight size={16} /></button></div>
-              {importMessage && <div className={`admin-import-message ${importMessage.type}`} role="status">{importMessage.type === "success" ? <Check size={15} /> : <CircleAlert size={15} />}{importMessage.text}</div>}
-            </form>
+          <section id="admin-panel-purchases" role="tabpanel" aria-labelledby="admin-tab-purchases" hidden={activeTab !== "purchases"} className="admin-tab-panel admin-sales-section">
+            <div className="admin-section-heading"><div><p className="admin-overline">01 <span> / CHECKOUT RECORDS</span></p><h2>Purchase history</h2></div><label className="admin-sales-search"><span className="sr-only">Search sales</span><input value={searchSales} onChange={(event) => setSearchSales(event.target.value)} placeholder="Search email, plan or order" /></label></div>
+            <div className="admin-sales-table-wrap">
+              <table className="admin-sales-table">
+                <thead><tr><th>ORDER / CUSTOMER</th><th>PLAN</th><th>AMOUNT</th><th>DELIVERY</th><th>DATE</th></tr></thead>
+                <tbody>
+                  {visibleSales.map((sale) => <tr key={sale.id}>
+                    <td><strong>{sale.email || "Email unavailable"}</strong><small>{sale.id}</small></td>
+                    <td><span className="admin-sale-plan">{PLANS.find((item) => item.id === sale.plan)?.name || sale.plan}</span></td>
+                    <td className="admin-sale-amount">{sale.amount ? `${sale.amount} ${sale.currency || ""}`.trim() : "—"}</td>
+                    <td><span className={`admin-sale-status ${sale.status === "delivered" ? "is-delivered" : sale.status === "failed" ? "is-failed" : "is-pending"}`}><i />{sale.status === "delivered" ? "Emailed" : sale.status === "failed" ? "Delivery failed" : "Processing"}</span></td>
+                    <td className="admin-sale-date">{sale.purchasedAt ? new Date(sale.purchasedAt).toLocaleString() : "—"}</td>
+                  </tr>)}
+                  {visibleSales.length === 0 && <tr><td colSpan="5" className="admin-sales-empty">{salesData?.totalSales ? "No purchases match your search." : "No successful purchases recorded yet. New verified Kelviq checkouts will appear here."}</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="admin-sales-foot"><span>Showing {visibleSales.length} of {salesData?.totalSales || 0} purchases</span><span>Verified checkouts appear here automatically.</span></div>
+            {loadError && <div className="admin-inline-error" role="alert"><CircleAlert size={16} />{loadError}<button type="button" onClick={() => loadSales()}>Retry</button></div>}
           </section>
 
           <footer className="admin-footer"><span>PROJECT INFINITY X</span><span>ADMIN CONSOLE <i>·</i> PRIVATE</span></footer>

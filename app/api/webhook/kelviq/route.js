@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { sendKeyEmail } from "@/lib/email";
 import { PLAN_CATALOG } from "@/lib/plans";
 import { connectDB } from "@/lib/db";
+import { encryptFlowAuthKey } from "@/lib/flowAuthVault";
 import KelviqEvent from "@/models/KelviqEvent";
 import { boundedText } from "@/lib/security";
 
@@ -129,13 +130,23 @@ export async function POST(request) {
   }
 
   const now = new Date();
+  const purchasedAt = Number.isFinite(Date.parse(event.created_at)) ? new Date(event.created_at) : now;
   const lockExpiresAt = new Date(now.getTime() + 2 * 60_000);
   const filter = {
     checkoutSessionId,
     $or: [{ status: { $ne: "processing" } }, { lockExpiresAt: { $lte: now } }],
   };
   const updates = {
-    $set: { eventId, plan: plan.publicPlan, status: "processing", lockExpiresAt },
+    $set: {
+      eventId,
+      plan: plan.publicPlan,
+      status: "processing",
+      lockExpiresAt,
+      buyerEmail: buyerEmail.toLowerCase(),
+      amount: typeof checkout.amount === "string" || typeof checkout.amount === "number" ? String(checkout.amount).slice(0, 32) : null,
+      currency: typeof checkout.currency === "string" ? checkout.currency.slice(0, 12).toUpperCase() : null,
+      purchasedAt,
+    },
   };
   let claim;
   try {
@@ -153,6 +164,10 @@ export async function POST(request) {
     }
 
     const keyCode = await issueFlowAuthKey({ plan, checkoutSessionId });
+    await KelviqEvent.updateOne(
+      { checkoutSessionId, eventId, status: "processing" },
+      { $set: { flowAuthKeyEncrypted: encryptFlowAuthKey(keyCode), keyIssuedAt: new Date() } }
+    );
     await sendKeyEmail({
       toEmail: buyerEmail,
       plan: plan.publicPlan,
@@ -167,7 +182,7 @@ export async function POST(request) {
     });
     await KelviqEvent.updateOne(
       { checkoutSessionId, eventId, status: "processing" },
-      { $set: { status: "delivered", deliveredAt: new Date(), lockExpiresAt: new Date(0) } }
+      { $set: { status: "delivered", deliveredAt: new Date(), emailDeliveredAt: new Date(), lockExpiresAt: new Date(0) } }
     );
     console.log(`[kelviq webhook] delivered ${plan.label} order`);
     return Response.json({ received: true });

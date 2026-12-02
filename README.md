@@ -33,6 +33,7 @@ app/
     webhook/kelviq/route.js    ← POST /api/webhook/kelviq    (Kelviq calls this)
     admin/login/route.js       ← POST/DELETE /api/admin/login (session sign-in/out)
     admin/stock/route.js       ← GET  /api/admin/stock       (session-protected)
+    admin/sales/route.js       ← GET  /api/admin/sales       (session-protected)
     admin/keys/import/route.js ← POST /api/admin/keys/import (session-protected)
 lib/
   db.js       ← MongoDB connection (cached across requests/hot-reloads)
@@ -70,6 +71,10 @@ Copy `.env.example` to `.env.local` and fill in:
 - `ADMIN_USERNAME` and `ADMIN_PASSWORD` — credentials for `/admin`
 - `ADMIN_SESSION_SECRET` — long random secret used to sign eight-hour admin
   sessions (generate with `openssl rand -hex 32`)
+- `FLOWAUTH_DATA_ENCRYPTION_KEY` — stable secret used to encrypt generated
+  FlowAuth keys saved with purchase records (generate with `openssl rand -hex 32`).
+  If omitted, `ADMIN_SESSION_SECRET` is used; keep that value stable or existing
+  saved keys will no longer decrypt.
 
 Password recovery also needs `FROM_EMAIL`, `RESEND_API_KEY`, and `APP_URL`
 (or `SITE_URL`) set in the server environment. Set `ADMIN_ALERT_EMAIL` to an
@@ -80,9 +85,10 @@ Add all three admin values to `.env.local` for local development and to the
 Vercel project's Environment Variables for deployment. Admin API requests use
 an `HttpOnly`, `Secure` in production, `SameSite=Strict` session cookie; the
 password is never saved in browser storage. Changing `ADMIN_SESSION_SECRET`
-invalidates existing sessions. The legacy inventory screen only manages
-MongoDB-imported keys; live Kelviq purchases are issued directly through
-FlowAuth and do not consume that inventory.
+invalidates existing sessions. The admin dashboard shows verified purchases,
+revenue, generated keys, and email-delivery status. Generated keys are
+encrypted in MongoDB and returned only from the signed-in admin sales endpoint.
+Legacy imported inventory is collapsed and is not used for new orders.
 
 There's no `ALLOWED_ORIGIN` anymore — nothing to configure there.
 
