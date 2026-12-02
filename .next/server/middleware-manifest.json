@@ -10,18 +10,15 @@
       "page": "/",
       "matchers": [
         {
-          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?(?:\\/((?!api|_next\\/static|_next\\/image|favicon.ico).*))(.json)?[\\/#\\?]?$",
-          "originalSource": "/((?!api|_next/static|_next/image|favicon.ico).*)"
+          "regexp": "^/.*$",
+          "originalSource": "/:path*"
         }
       ],
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "VlRkXLJjap3J5BjzyFNpm",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "mDhsgPtlnzIzAgktCasPKHAE+J04VfadxkRcHsqtwTc=",
-        "__NEXT_PREVIEW_MODE_ID": "cf4d3eef0e81d63908dc023f5ba64288",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "39d1bac697bf561dae432bed23340166fbf86ca0dd3f267aaa49c7bb81ae9114",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "b95b6c515661b43b45d36f7ad73de99a8d083fcf37905d6b87d310e60ee7ed96"
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "j7c3IbFxvXHIeW1wEAxDo4Y7mDzCd2bMlBjj07XgHCQ="
       }
     }
   },
