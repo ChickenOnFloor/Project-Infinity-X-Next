@@ -648,7 +648,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div className="brand brand-sm">
-          <img className="brand-mark" src="/image/logo-x-white.png" alt="" aria-hidden="true" />
+          <img className="brand-mark" src="/image/logo-x-black.png" alt="" aria-hidden="true" />
           <span>
             PROJECT <span className="brand-accent">INFINITY X</span>
           </span>
