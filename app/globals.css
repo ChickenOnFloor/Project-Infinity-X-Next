@@ -1218,6 +1218,7 @@ body { background: var(--bg); color: var(--text); }
 .section-sub { color:#686d64; font-size:14px; line-height:1.75; max-width:560px; }
 .games-grid,.pricing-grid,.faq-list { max-width:1440px; margin:0 auto; }
 .games-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.games-toggle { display:none; }
 .game-card { min-height:195px; padding:19px; border:1px solid rgba(22,24,23,.14); border-radius:3px; background:rgba(248,247,241,.52); transform-style:preserve-3d; transition:transform .4s cubic-bezier(.2,.7,.2,1),background .3s,border-color .3s; }
 .game-card:hover { transform:translateY(-7px) rotate(-.4deg); border-color:var(--violet); background:#f7f6ef; }
 .game-icon { width:40px; height:40px; border-radius:50%; color:var(--violet); background:rgba(25,53,232,.09); transition:transform .4s; }.game-card:hover .game-icon { transform:rotate(-12deg) scale(1.12); }
@@ -1352,6 +1353,36 @@ body { background:radial-gradient(ellipse 75% 45% at 50% -15%,rgba(255,255,255,.
   .nav-actions { gap: 7px; }
   .nav-discord { display: none; }
   .nav-cta { padding: 8px 10px; font-size: 12px; }
+}
+
+/* Keep the first phone screen focused and let visitors expand the full catalog. */
+@media (max-width: 640px) {
+  .hero { padding:18px 18px 20px; min-height:0; }
+  .hero-inner { display:block; padding-top:32px; }
+  .hero-copy h1 { margin-top:17px; font-size:clamp(48px,13vw,66px); line-height:.92; }
+  .hero-sub { max-width:36ch; margin:18px 0 17px; font-size:12px; line-height:1.65; }
+  .hero-actions { gap:8px; }
+  .hero-actions .btn { padding:10px 12px; font-size:11px; }
+  .hero-discord-cta,.hero-visual { display:none; }
+  .hero-stats { justify-content:space-between; gap:10px; margin-top:23px; padding-top:13px; }
+  .hero-stats strong { font-size:16px; }
+  .hero-stats span { font-size:8px; }
+  .hero-bottomline { margin-top:14px; padding-top:11px; font-size:7px; }
+  .section { padding:58px 18px; }
+  .section-head { margin-bottom:23px; }
+  .section-head h2 { margin:11px 0; font-size:clamp(30px,9vw,42px); line-height:.98; }
+  .section-sub { font-size:12px; line-height:1.6; }
+  .games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .game-card { min-height:136px; padding:12px; }
+  .game-icon { width:31px; height:31px; }
+  .game-name { min-height:2.5em; font-size:11px; line-height:1.25; }
+  .game-badge { gap:5px; font-size:8px; }
+  .game-link-row { margin-top:10px; font-size:9px; }
+  .games-grid:not(.is-expanded) .game-card:nth-child(n + 7) { display:none; }
+  .games-toggle { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:42px; margin:14px auto 0; border:1px solid rgba(255,255,255,.2); border-radius:7px; color:#eee; background:#111; font:11px var(--sans); cursor:pointer; }
+  .games-toggle:hover { border-color:#fff; background:#191919; }
+  .games-toggle svg { transition:transform .2s; }
+  .games-toggle svg.is-rotated { transform:rotate(180deg); }
 }
 
 /* Panel preview follows the supplied in-game UI: charcoal surfaces and a restrained periwinkle accent. */

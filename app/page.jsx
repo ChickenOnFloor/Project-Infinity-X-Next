@@ -445,7 +445,7 @@ function Hero() {
             <a href="#games" className="btn btn-ghost">
               See supported games
             </a>
-            <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+            <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className="btn btn-ghost hero-discord-cta">
               <MessageCircle size={16} />
               Join Discord
             </a>
@@ -476,6 +476,8 @@ function Hero() {
 }
 
 function Games() {
+  const [showAllGames, setShowAllGames] = useState(false);
+
   return (
     <section id="games" className="section">
       <div className="section-head">
@@ -486,7 +488,7 @@ function Games() {
           separate purchases per game. Click a game to open it on Roblox.
         </p>
       </div>
-      <div className="games-grid">
+      <div className={`games-grid ${showAllGames ? "is-expanded" : ""}`}>
         {GAMES.map((g) => (
           <a
             className="game-card"
@@ -510,6 +512,10 @@ function Games() {
           </a>
         ))}
       </div>
+      <button className="games-toggle" type="button" aria-expanded={showAllGames} onClick={() => setShowAllGames((value) => !value)}>
+        {showAllGames ? "Show fewer games" : `Show all ${GAMES.length} games`}
+        <ChevronDown size={15} className={showAllGames ? "is-rotated" : ""} />
+      </button>
     </section>
   );
 }
